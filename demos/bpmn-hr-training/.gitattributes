@@ -1,0 +1,2 @@
+models/*.bpmn text eol=lf
+*.pdf binary
