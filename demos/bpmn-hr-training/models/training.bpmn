@@ -1,0 +1,185 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_BrandpolTraining" targetNamespace="https://example.invalid/portfolio/brandpol-training" exporter="AI-assisted portfolio model" exporterVersion="2026-12-16">
+  <bpmn:process id="Process_BrandpolTraining" name="Первичное обучение аналитика" isExecutable="false">
+    <bpmn:documentation>Ретроспективная модель по описанию владельца 16.12.2026, подготовлена с AI сейчас. До обучения разрозненные документы собраны в Notion. Методические материалы по семантике, описанию рисков и рабочим процессам подготовлены совместно с руководителем аналитики. Первичная проверка: короткий тест, выполнение шагов при наставнике и немедленный разбор ошибок. Формальное правило допуска, проходной балл и предел попыток не подтверждены и не моделируются. Отдельные регулярные практики: периодические тесты качества данных с баллами за верные ответы и примерно ежемесячные личные встречи о состоянии, сложностях и блокерах. Модель не доказывает наличие BPMN-документации в момент работы.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_Training">
+      <bpmn:lane id="Lane_Trainer" name="Руководитель / наставник">
+        <bpmn:flowNodeRef>Start_NewAnalyst</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ShowNotion</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ShortTest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Observe</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Errors</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ReviewErrors</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_InitialReview</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Analyst" name="Новый аналитик">
+        <bpmn:flowNodeRef>Task_Study</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Demonstrate</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_NewAnalyst" name="Новый аналитик">
+      <bpmn:outgoing>Flow_Start</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_ShowNotion" name="Показать структуру и материалы Notion">
+      <bpmn:incoming>Flow_Start</bpmn:incoming>
+      <bpmn:outgoing>Flow_Study</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Study" name="Ознакомиться с материалами">
+      <bpmn:incoming>Flow_Study</bpmn:incoming>
+      <bpmn:outgoing>Flow_Test</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_ShortTest" name="Проверить понимание коротким тестом">
+      <bpmn:incoming>Flow_Test</bpmn:incoming>
+      <bpmn:outgoing>Flow_Demo</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Demonstrate" name="Выполнить рабочие шаги при наставнике">
+      <bpmn:incoming>Flow_Demo</bpmn:incoming>
+      <bpmn:outgoing>Flow_Check</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Observe" name="Наблюдать и проверить действия">
+      <bpmn:incoming>Flow_Check</bpmn:incoming>
+      <bpmn:outgoing>Flow_Decide</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Errors" name="Есть ошибки?" default="Flow_NoErrors" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_Decide</bpmn:incoming>
+      <bpmn:outgoing>Flow_WithErrors</bpmn:outgoing>
+      <bpmn:outgoing>Flow_NoErrors</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_ReviewErrors" name="Сразу разобрать ошибки">
+      <bpmn:incoming>Flow_WithErrors</bpmn:incoming>
+      <bpmn:outgoing>Flow_Reviewed</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Merge" name="" gatewayDirection="Converging">
+      <bpmn:incoming>Flow_Reviewed</bpmn:incoming>
+      <bpmn:incoming>Flow_NoErrors</bpmn:incoming>
+      <bpmn:outgoing>Flow_Finish</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_InitialReview" name="Первичная проверка завершена">
+      <bpmn:incoming>Flow_Finish</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Start" sourceRef="Start_NewAnalyst" targetRef="Task_ShowNotion" name="" />
+    <bpmn:sequenceFlow id="Flow_Study" sourceRef="Task_ShowNotion" targetRef="Task_Study" name="" />
+    <bpmn:sequenceFlow id="Flow_Test" sourceRef="Task_Study" targetRef="Task_ShortTest" name="" />
+    <bpmn:sequenceFlow id="Flow_Demo" sourceRef="Task_ShortTest" targetRef="Task_Demonstrate" name="" />
+    <bpmn:sequenceFlow id="Flow_Check" sourceRef="Task_Demonstrate" targetRef="Task_Observe" name="" />
+    <bpmn:sequenceFlow id="Flow_Decide" sourceRef="Task_Observe" targetRef="Gateway_Errors" name="" />
+    <bpmn:sequenceFlow id="Flow_WithErrors" sourceRef="Gateway_Errors" targetRef="Task_ReviewErrors" name="Да">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">errorsObserved</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Reviewed" sourceRef="Task_ReviewErrors" targetRef="Gateway_Merge" name="" />
+    <bpmn:sequenceFlow id="Flow_NoErrors" sourceRef="Gateway_Errors" targetRef="Gateway_Merge" name="Нет" />
+    <bpmn:sequenceFlow id="Flow_Finish" sourceRef="Gateway_Merge" targetRef="End_InitialReview" name="" />
+  </bpmn:process>
+  <bpmn:collaboration id="Collaboration_Training">
+    <bpmn:participant id="Participant_Training" name="Обучение аналитика" processRef="Process_BrandpolTraining" />
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="Diagram_Training">
+    <bpmndi:BPMNPlane id="Plane_Training" bpmnElement="Collaboration_Training">
+      <bpmndi:BPMNShape id="DI_Participant_Training" bpmnElement="Participant_Training" isHorizontal="true">
+        <dc:Bounds x="40" y="60" width="2180" height="600" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Lane_Trainer" bpmnElement="Lane_Trainer" isHorizontal="true">
+        <dc:Bounds x="70" y="60" width="2150" height="300" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Lane_Analyst" bpmnElement="Lane_Analyst" isHorizontal="true">
+        <dc:Bounds x="70" y="360" width="2150" height="300" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Start_NewAnalyst" bpmnElement="Start_NewAnalyst">
+        <dc:Bounds x="120" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="85" y="245" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Task_ShowNotion" bpmnElement="Task_ShowNotion">
+        <dc:Bounds x="210" y="180" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Task_Study" bpmnElement="Task_Study">
+        <dc:Bounds x="450" y="460" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Task_ShortTest" bpmnElement="Task_ShortTest">
+        <dc:Bounds x="690" y="180" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Task_Demonstrate" bpmnElement="Task_Demonstrate">
+        <dc:Bounds x="930" y="460" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Task_Observe" bpmnElement="Task_Observe">
+        <dc:Bounds x="1170" y="180" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Gateway_Errors" bpmnElement="Gateway_Errors" isMarkerVisible="true">
+        <dc:Bounds x="1410" y="195" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1365" y="250" width="140" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Task_ReviewErrors" bpmnElement="Task_ReviewErrors">
+        <dc:Bounds x="1580" y="95" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Gateway_Merge" bpmnElement="Gateway_Merge" isMarkerVisible="true">
+        <dc:Bounds x="1850" y="195" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_End_InitialReview" bpmnElement="End_InitialReview">
+        <dc:Bounds x="2050" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1980" y="245" width="180" height="44" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DI_Flow_Start" bpmnElement="Flow_Start">
+        <di:waypoint x="156" y="220" />
+        <di:waypoint x="210" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_Study" bpmnElement="Flow_Study">
+        <di:waypoint x="370" y="220" />
+        <di:waypoint x="410" y="220" />
+        <di:waypoint x="410" y="500" />
+        <di:waypoint x="450" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_Test" bpmnElement="Flow_Test">
+        <di:waypoint x="610" y="500" />
+        <di:waypoint x="650" y="500" />
+        <di:waypoint x="650" y="220" />
+        <di:waypoint x="690" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_Demo" bpmnElement="Flow_Demo">
+        <di:waypoint x="850" y="220" />
+        <di:waypoint x="890" y="220" />
+        <di:waypoint x="890" y="500" />
+        <di:waypoint x="930" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_Check" bpmnElement="Flow_Check">
+        <di:waypoint x="1090" y="500" />
+        <di:waypoint x="1130" y="500" />
+        <di:waypoint x="1130" y="220" />
+        <di:waypoint x="1170" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_Decide" bpmnElement="Flow_Decide">
+        <di:waypoint x="1330" y="220" />
+        <di:waypoint x="1410" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_WithErrors" bpmnElement="Flow_WithErrors">
+        <di:waypoint x="1435" y="195" />
+        <di:waypoint x="1435" y="135" />
+        <di:waypoint x="1580" y="135" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1480" y="105" width="50" height="24" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_Reviewed" bpmnElement="Flow_Reviewed">
+        <di:waypoint x="1740" y="135" />
+        <di:waypoint x="1875" y="135" />
+        <di:waypoint x="1875" y="195" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_NoErrors" bpmnElement="Flow_NoErrors">
+        <di:waypoint x="1460" y="220" />
+        <di:waypoint x="1850" y="220" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1610" y="235" width="50" height="24" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_Finish" bpmnElement="Flow_Finish">
+        <di:waypoint x="1900" y="220" />
+        <di:waypoint x="2050" y="220" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

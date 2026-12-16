@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+                  id="Definitions_HRSourcing"
+                  name="Telegram HR: реконструкция процесса"
+                  targetNamespace="urn:portfolio:hr-sourcing:2026-12-16"
+                  exporter="AI-assisted retrospective modeling"
+                  exporterVersion="2026-12-16">
+
+  <bpmn:itemDefinition id="Item_Boolean" structureRef="xsd:boolean" />
+
+  <bpmn:process id="Process_HRSourcing" name="Первичный контакт и передача кандидата HR" isExecutable="false">
+    <bpmn:documentation textFormat="text/plain">Исторический реальный проект: Telegram-бот для поиска кандидатов. Источник фактов — публичный кейс «09-telegram-hr-sourcing.md» в analytics-portfolio/cases. Диаграмма ретроспективно восстановлена 2026-12-16 с помощью ИИ. Она не свидетельствует, что владелец самостоятельно моделировал этот процесс в BPMN в период реализации проекта. Метрики собеседований и наймов здесь не заявляются.</bpmn:documentation>
+    <bpmn:documentation textFormat="text/plain">Один экземпляр процесса относится к одному потенциальному кандидату. Начальное допущение: доступные сведения из профильных Telegram-групп и требования к стеку и роли уже имеются. Механизм получения этих сведений, язык разработки, библиотека, хранилище и хостинг не моделируются, поскольку не уточнены в исходном кейсе. Gemini помогает отобрать человека для первого контакта; дальнейшее общение и решение о возможном интервью остаются за HR. Решение о найме находится за пределами модели. suitableForContact и candidateInterested — логические обозначения условий диаграммы, а не описание фактической структуры данных исторического бота.</bpmn:documentation>
+    <bpmn:property id="Property_SuitableForContact" name="suitableForContact" itemSubjectRef="Item_Boolean" />
+    <bpmn:property id="Property_CandidateInterested" name="candidateInterested" itemSubjectRef="Item_Boolean" />
+
+    <bpmn:laneSet id="LaneSet_HRSourcing">
+      <bpmn:lane id="Lane_BotAI" name="Бот / ИИ">
+        <bpmn:flowNodeRef>Start_CandidateInfo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_MatchRole</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Suitable</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_NoContact</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_StartDialogue</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OfferCase</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Receive_Response</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Interested</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_NotPassedToHR</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PassContact</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_HR" name="HR">
+        <bpmn:flowNodeRef>Task_HRDiscussion</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_HRInterviewDecision</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_HRHandover</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_CandidateInfo" name="Сведения доступны">
+      <bpmn:outgoing>Flow_Start_Match</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_MatchRole" name="Gemini: стек и роль">
+      <bpmn:documentation textFormat="text/plain">Сопоставить доступные сведения о человеке с требованиями к стеку и должности для первого контакта. Это предварительный отбор, а не решение о найме.</bpmn:documentation>
+      <bpmn:incoming>Flow_Start_Match</bpmn:incoming>
+      <bpmn:outgoing>Flow_Match_Suitable</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Suitable" name="Подходит?" gatewayDirection="Diverging" default="Flow_Suitable_No">
+      <bpmn:incoming>Flow_Match_Suitable</bpmn:incoming>
+      <bpmn:outgoing>Flow_Suitable_No</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Suitable_Yes</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_NoContact" name="Без контакта">
+      <bpmn:incoming>Flow_Suitable_No</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_StartDialogue" name="Начать диалог">
+      <bpmn:incoming>Flow_Suitable_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_Dialogue_Case</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_OfferCase" name="Предложить кейс">
+      <bpmn:incoming>Flow_Dialogue_Case</bpmn:incoming>
+      <bpmn:outgoing>Flow_Case_Response</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:receiveTask id="Receive_Response" name="Получить ответ">
+      <bpmn:documentation textFormat="text/plain">Получение ответа и установление наличия интереса представлены на уровне бизнес-процесса. Технический механизм регистрации ответа и его хранения не задан.</bpmn:documentation>
+      <bpmn:incoming>Flow_Case_Response</bpmn:incoming>
+      <bpmn:outgoing>Flow_Response_Interest</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:exclusiveGateway id="Gateway_Interested" name="Есть интерес?" gatewayDirection="Diverging" default="Flow_Interest_No">
+      <bpmn:incoming>Flow_Response_Interest</bpmn:incoming>
+      <bpmn:outgoing>Flow_Interest_No</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Interest_Yes</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_NotPassedToHR" name="Не передано HR">
+      <bpmn:incoming>Flow_Interest_No</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_PassContact" name="Передать контакт HR">
+      <bpmn:documentation textFormat="text/plain">При подтверждённом интересе бот передаёт контакт кандидата в чат HR для дальнейшего общения.</bpmn:documentation>
+      <bpmn:incoming>Flow_Interest_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_Contact_HRDiscussion</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:userTask id="Task_HRDiscussion" name="Обсудить с кандидатом">
+      <bpmn:incoming>Flow_Contact_HRDiscussion</bpmn:incoming>
+      <bpmn:outgoing>Flow_HRDiscussion_Decision</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_HRInterviewDecision" name="Решить по интервью">
+      <bpmn:documentation textFormat="text/plain">HR общается с кандидатом и принимает решение о возможном приглашении на собеседование. Модель не утверждает, что интервью состоялось или кандидат был нанят.</bpmn:documentation>
+      <bpmn:incoming>Flow_HRDiscussion_Decision</bpmn:incoming>
+      <bpmn:outgoing>Flow_Decision_End</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_HRHandover" name="Передача HR завершена">
+      <bpmn:incoming>Flow_Decision_End</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_Start_Match" sourceRef="Start_CandidateInfo" targetRef="Task_MatchRole" />
+    <bpmn:sequenceFlow id="Flow_Match_Suitable" sourceRef="Task_MatchRole" targetRef="Gateway_Suitable" />
+    <bpmn:sequenceFlow id="Flow_Suitable_No" name="Нет" sourceRef="Gateway_Suitable" targetRef="End_NoContact" />
+    <bpmn:sequenceFlow id="Flow_Suitable_Yes" name="Да" sourceRef="Gateway_Suitable" targetRef="Task_StartDialogue">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="http://www.w3.org/1999/XPath">$suitableForContact = true()</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Dialogue_Case" sourceRef="Task_StartDialogue" targetRef="Task_OfferCase" />
+    <bpmn:sequenceFlow id="Flow_Case_Response" sourceRef="Task_OfferCase" targetRef="Receive_Response" />
+    <bpmn:sequenceFlow id="Flow_Response_Interest" sourceRef="Receive_Response" targetRef="Gateway_Interested" />
+    <bpmn:sequenceFlow id="Flow_Interest_No" name="Нет" sourceRef="Gateway_Interested" targetRef="End_NotPassedToHR" />
+    <bpmn:sequenceFlow id="Flow_Interest_Yes" name="Да" sourceRef="Gateway_Interested" targetRef="Task_PassContact">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="http://www.w3.org/1999/XPath">$candidateInterested = true()</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Contact_HRDiscussion" sourceRef="Task_PassContact" targetRef="Task_HRDiscussion" />
+    <bpmn:sequenceFlow id="Flow_HRDiscussion_Decision" sourceRef="Task_HRDiscussion" targetRef="Task_HRInterviewDecision" />
+    <bpmn:sequenceFlow id="Flow_Decision_End" sourceRef="Task_HRInterviewDecision" targetRef="End_HRHandover" />
+  </bpmn:process>
+
+  <bpmn:collaboration id="Collaboration_HRSourcing">
+    <bpmn:participant id="Participant_HRSourcing" name="Telegram HR · один кандидат" processRef="Process_HRSourcing" />
+  </bpmn:collaboration>
+
+  <bpmndi:BPMNDiagram id="Diagram_HRSourcing" name="Реконструкция 2026-12-16">
+    <bpmndi:BPMNPlane id="Plane_HRSourcing" bpmnElement="Collaboration_HRSourcing">
+      <bpmndi:BPMNShape id="Shape_Participant" bpmnElement="Participant_HRSourcing" isHorizontal="true">
+        <dc:Bounds x="40" y="60" width="2320" height="650" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_BotAI" bpmnElement="Lane_BotAI" isHorizontal="true">
+        <dc:Bounds x="70" y="60" width="2290" height="330" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_HR" bpmnElement="Lane_HR" isHorizontal="true">
+        <dc:Bounds x="70" y="390" width="2290" height="320" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start" bpmnElement="Start_CandidateInfo">
+        <dc:Bounds x="120" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="103" y="245" width="110" height="36" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Match" bpmnElement="Task_MatchRole">
+        <dc:Bounds x="230" y="180" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Suitable" bpmnElement="Gateway_Suitable" isMarkerVisible="true">
+        <dc:Bounds x="490" y="195" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="470" y="253" width="90" height="25" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NoContact" bpmnElement="End_NoContact">
+        <dc:Bounds x="650" y="92" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="613" y="135" width="110" height="30" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Dialogue" bpmnElement="Task_StartDialogue">
+        <dc:Bounds x="610" y="180" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Case" bpmnElement="Task_OfferCase">
+        <dc:Bounds x="830" y="180" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Response" bpmnElement="Receive_Response">
+        <dc:Bounds x="1050" y="180" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Interested" bpmnElement="Gateway_Interested" isMarkerVisible="true">
+        <dc:Bounds x="1300" y="195" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1270" y="253" width="110" height="25" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NotPassed" bpmnElement="End_NotPassedToHR">
+        <dc:Bounds x="1470" y="92" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1423" y="135" width="130" height="30" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Contact" bpmnElement="Task_PassContact">
+        <dc:Bounds x="1430" y="180" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_HRDiscussion" bpmnElement="Task_HRDiscussion">
+        <dc:Bounds x="1720" y="480" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_HRDecision" bpmnElement="Task_HRInterviewDecision">
+        <dc:Bounds x="1980" y="480" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_HREnd" bpmnElement="End_HRHandover">
+        <dc:Bounds x="2250" y="502" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2193" y="548" width="150" height="40" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_Start_Match" bpmnElement="Flow_Start_Match">
+        <di:waypoint x="156" y="220" /><di:waypoint x="230" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Match_Suitable" bpmnElement="Flow_Match_Suitable">
+        <di:waypoint x="410" y="220" /><di:waypoint x="490" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Suitable_No" bpmnElement="Flow_Suitable_No">
+        <di:waypoint x="515" y="195" /><di:waypoint x="515" y="110" /><di:waypoint x="650" y="110" />
+        <bpmndi:BPMNLabel><dc:Bounds x="550" y="85" width="35" height="20" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Suitable_Yes" bpmnElement="Flow_Suitable_Yes">
+        <di:waypoint x="540" y="220" /><di:waypoint x="610" y="220" />
+        <bpmndi:BPMNLabel><dc:Bounds x="558" y="193" width="35" height="20" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Dialogue_Case" bpmnElement="Flow_Dialogue_Case">
+        <di:waypoint x="770" y="220" /><di:waypoint x="830" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Case_Response" bpmnElement="Flow_Case_Response">
+        <di:waypoint x="990" y="220" /><di:waypoint x="1050" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Response_Interest" bpmnElement="Flow_Response_Interest">
+        <di:waypoint x="1230" y="220" /><di:waypoint x="1300" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Interest_No" bpmnElement="Flow_Interest_No">
+        <di:waypoint x="1325" y="195" /><di:waypoint x="1325" y="110" /><di:waypoint x="1470" y="110" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1360" y="85" width="35" height="20" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Interest_Yes" bpmnElement="Flow_Interest_Yes">
+        <di:waypoint x="1350" y="220" /><di:waypoint x="1430" y="220" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1370" y="193" width="35" height="20" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Contact_HRDiscussion" bpmnElement="Flow_Contact_HRDiscussion">
+        <di:waypoint x="1610" y="220" /><di:waypoint x="1670" y="220" /><di:waypoint x="1670" y="520" /><di:waypoint x="1720" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_HRDiscussion_Decision" bpmnElement="Flow_HRDiscussion_Decision">
+        <di:waypoint x="1900" y="520" /><di:waypoint x="1980" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Decision_End" bpmnElement="Flow_Decision_End">
+        <di:waypoint x="2160" y="520" /><di:waypoint x="2250" y="520" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
